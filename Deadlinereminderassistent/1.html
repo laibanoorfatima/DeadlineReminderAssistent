@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Deadline Reminder - AI Enhanced</title>
+  <meta name="description" content="AI-enhanced deadline reminder app to track and manage your tasks">
+  <meta name="theme-color" content="#4f46e5">
+  
+  <!-- PWA Manifest -->
+  <link rel="manifest" href="app.webmanifest">
+  
+  <!-- Apple Touch Icon -->
+  <link rel="apple-touch-icon" href="icons/icon-192x192.png">
+  
+  <!-- Favicon -->
+  <link rel="icon" type="image/png" href="icons/icon-192x192.png">
+  
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="styleshet" href="1.css">
+  
+</head>
+<body data-theme="light" class="color-blue">
+  <!-- Install Button -->
+  <button class="install-button" id="installButton">
+    <i class="fas fa-download"></i>
+    Install App
+  </button>
+
+  <!-- Alarm Notification -->
+  <div class="alarm-notification" id="alarmNotification">
+    <i class="fas fa-bell"></i>
+    <span id="alarmMessage">Reminder is due!</span>
+    <button onclick="stopAlarm()" style="background: rgba(255,255,255,0.2); border: none; color: white; padding: 5px 10px; border-radius: 5px; cursor: pointer; margin-left: 10px;">
+      <i class="fas fa-times"></i> Dismiss
+    </button>
+  </div>
+
+  <div class="screen active" id="loginScreen">
+    <div class="auth-container">
+      <div class="auth-card">
+        <div class="auth-logo">
+          <div class="logo-icon"><i class="fas fa-calendar-check"></i></div>
+          <div class="logo-text">Deadline Reminder Assistent</div>
+        </div>
+        <h2 class="auth-title">Welcome Back</h2>
+        <div class="alert alert-error" id="loginError"></div>
+        <div class="form-group"><input type="text" class="form-input" id="username" placeholder="Username"></div>
+        <div class="form-group"><input type="password" class="form-input" id="password" placeholder="Password"></div>
+        <button class="btn btn-primary" onclick="login()"><i class="fas fa-sign-in-alt"></i> Login</button>
+        <div class="auth-toggle">Don't have an account? <a class="auth-link" onclick="showScreen('registerScreen')">Sign up</a></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="screen" id="registerScreen">
+    <div class="auth-container">
+      <div class="auth-card">
+        <div class="auth-logo">
+          <div class="logo-icon"><i class="fas fa-calendar-plus"></i></div>
+          <div class="logo-text">Deadline Reminder Assistant</div>
+        </div>
+        <h2 class="auth-title">Create Account</h2>
+        <div class="alert alert-error" id="registerError"></div>
+        <div class="form-group"><input type="text" class="form-input" id="regUsername" placeholder="Username"></div>
+        <div class="form-group"><input type="email" class="form-input" id="regEmail" placeholder="Email"></div>
+        <div class="form-group"><input type="password" class="form-input" id="regPassword" placeholder="Password"></div>
+        <button class="btn btn-primary" onclick="registerUser()"><i class="fas fa-user-plus"></i> Create Account</button>
+        <div class="auth-toggle">Already have an account? <a class="auth-link" onclick="showScreen('loginScreen')">Sign in</a></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="screen" id="appScreen">
+    <div class="app-container">
+      <div class="header">
+        <div class="header-left">
+          <div class="logo">
+            <div class="logo-icon"><i class="fas fa-calendar-check"></i></div>
+            <div class="logo-text">Deadline Reminder Assistant</div>
+          </div>
+        </div>
+        <div class="header-actions">
+          <button class="icon-button" onclick="toggleNotificationPanel()">
+            <i class="fas fa-bell"></i>
+            <span class="notification-badge" id="notificationBadge" style="display: none;">0</span>
+          </button>
+          <button class="icon-button" onclick="showScreen('settingsScreen')"><i class="fas fa-cog"></i></button>
+        </div>
+      </div>
+
+      <div class="notification-panel" id="notificationPanel">
+        <div class="notification-header">
+          <h4>Notifications</h4>
+          <button class="btn btn-secondary" onclick="clearAllNotifications()" style="width: auto; padding: 6px 12px; font-size: 12px;">Clear All</button>
+        </div>
+        <div class="notification-list" id="notificationList"></div>
+      </div>
+
+      <div class="main-content">
+        <div class="screen active" id="dashboardScreen">
+          <div id="aiSuggestionBanner" style="display:none;"></div>
+
+          <div class="section-title"><i class="fas fa-tachometer-alt"></i> Dashboard</div>
+          <div class="search-container">
+            <input type="text" class="search-input" id="searchInput" placeholder="Search reminders...">
+            <span class="search-icon"><i class="fas fa-search"></i></span>
+          </div>
+          <div class="filter-container">
+            <button class="filter-button active" onclick="filterReminders('all')">All</button>
+            <button class="filter-button" onclick="filterReminders('Work')">Work</button>
+            <button class="filter-button" onclick="filterReminders('Personal')">Personal</button>
+            <button class="filter-button" onclick="filterReminders('Academic')">Academic</button>
+            <button class="filter-button" onclick="filterReminders('pending')">Pending</button>
+            <button class="filter-button" onclick="filterReminders('completed')">Completed</button>
+          </div>
+          <div class="stats-container">
+            <div class="stat-card stat-total"><div class="stat-icon"><i class="fas fa-tasks"></i></div><div class="stat-value" id="totalReminders">0</div><div class="stat-label">Total</div></div>
+            <div class="stat-card stat-completed"><div class="stat-icon"><i class="fas fa-check-circle"></i></div><div class="stat-value" id="completedReminders">0</div><div class="stat-label">Completed</div></div>
+            <div class="stat-card stat-progress"><div class="stat-icon"><i class="fas fa-chart-line"></i></div><div class="stat-value" id="progressPercent">0%</div><div class="stat-label">Progress</div></div>
+          </div>
+          <div class="section-title"><i class="fas fa-clock"></i> Upcoming Reminders</div>
+          <div id="reminderList"></div>
+        </div>
+
+        <div class="screen" id="calendarScreen">
+          <div class="section-title"><i class="fas fa-calendar-alt"></i> Calendar</div>
+          <div class="card">
+            <div class="calendar-header">
+              <button class="calendar-nav-btn" onclick="changeMonth(-1)"><i class="fas fa-chevron-left"></i></button>
+              <div class="calendar-title" id="calendarTitle">Month Year</div>
+              <button class="calendar-nav-btn" onclick="changeMonth(1)"><i class="fas fa-chevron-right"></i></button>
+            </div>
+            <div class="calendar" id="calendar"></div>
+            <div class="calendar-reminders" id="calendarReminders">
+              <div class="section-title" style="margin-top: 20px;"><i class="fas fa-list"></i> Reminders for Selected Date</div>
+              <div id="selectedDateReminders"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="screen" id="settingsScreen">
+          <div class="section-title"><i class="fas fa-cog"></i> Settings</div>
+          
+          <div class="card settings-group">
+            <div class="settings-group-title">App</div>
+            <div class="setting-item">
+              <div>
+                <div class="setting-label">Install App</div>
+                <div class="setting-desc">Install this app to your device for offline access</div>
+              </div>
+              <button class="btn btn-primary" onclick="installApp()" style="width: auto; padding: 8px 16px; font-size: 14px;">
+                <i class="fas fa-download"></i> Install
+              </button>
+            </div>
+          </div>
+          
+          <div class="card settings-group">
+            <div class="settings-group-title">Intelligence</div>
+            <div class="setting-item">
+              <div>
+                <div class="setting-label">AI Assistant</div>
+                <div class="setting-desc">Get daily smart suggestions for your tasks</div>
+              </div>
+              <label class="switch">
+                <input type="checkbox" id="settingAi" onchange="toggleSetting('aiEnabled')">
+                <span class="slider"></span>
+              </label>
+            </div>
+          </div>
+
+          <div class="card settings-group">
+            <div class="settings-group-title">Notifications</div>
+            <div class="setting-item">
+              <div>
+                <div class="setting-label">Allow Notifications</div>
+                <div class="setting-desc">Enable push notifications for deadlines</div>
+              </div>
+              <label class="switch">
+                <input type="checkbox" id="settingNotif" onchange="toggleSetting('notifications')">
+                <span class="slider"></span>
+              </label>
+            </div>
+            <div class="setting-item">
+              <div>
+                <div class="setting-label">Sound</div>
+                <div class="setting-desc">Play sound when deadline is near</div>
+              </div>
+              <label class="switch">
+                <input type="checkbox" id="settingSound" onchange="toggleSetting('sound')">
+                <span class="slider"></span>
+              </label>
+            </div>
+            <div class="setting-item">
+              <div>
+                <div class="setting-label">Alarm</div>
+                <div class="setting-desc">Play continuous alarm for overdue tasks</div>
+              </div>
+              <label class="switch">
+                <input type="checkbox" id="settingAlarm" onchange="toggleSetting('alarm')">
+                <span class="slider"></span>
+              </label>
+            </div>
+            <div class="setting-item">
+              <div>
+                <div class="setting-label">Email Digest</div>
+                <div class="setting-desc">Daily summary (Simulated)</div>
+              </div>
+              <label class="switch">
+                <input type="checkbox" id="settingEmail" onchange="toggleSetting('emailDigest')">
+                <span class="slider"></span>
+              </label>
+            </div>
+          </div>
+
+          <div class="card settings-group">
+            <div class="settings-group-title">Appearance</div>
+            <div class="setting-item">
+              <div>
+                <div class="setting-label">Dark Mode</div>
+              </div>
+              <label class="switch">
+                <input type="checkbox" id="settingTheme" onchange="toggleTheme()">
+                <span class="slider"></span>
+              </label>
+            </div>
+            <div class="setting-item" style="display:block;">
+              <div class="setting-label" style="margin-bottom:8px;">Accent Color</div>
+              <div class="color-options">
+                <div class="color-option bg-blue selected" onclick="setAccentColor('blue', this)"></div>
+                <div class="color-option bg-purple" onclick="setAccentColor('purple', this)"></div>
+                <div class="color-option bg-green" onclick="setAccentColor('green', this)"></div>
+                <div class="color-option bg-orange" onclick="setAccentColor('orange', this)"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card settings-group">
+            <div class="settings-group-title">Data & Account</div>
+             <div class="form-group">
+              <label class="form-label">Username</label>
+              <input type="text" class="form-input" id="profileUsername" disabled>
+            </div>
+            <button class="btn btn-secondary" onclick="exportData()"><i class="fas fa-download"></i> Export Data</button>
+            <button class="btn btn-secondary" onclick="clearAllData()" style="color:var(--danger); border-color:var(--danger); margin-top:10px;"><i class="fas fa-trash"></i> Clear All Data</button>
+            <button class="btn btn-primary" onclick="logout()" style="margin-top:20px;"><i class="fas fa-sign-out-alt"></i> Logout</button>
+          </div>
+
+          <div style="height: 50px;"></div> </div>
+      </div>
+
+      <!-- Alarm Controls -->
+      <div class="alarm-controls" id="alarmControls" style="display: none;">
+        <button class="alarm-button" id="stopAlarmButton" onclick="stopAlarm()">
+          <i class="fas fa-bell-slash"></i>
+        </button>
+        <button class="alarm-button muted" id="snoozeAlarmButton" onclick="snoozeAlarm()">
+          <i class="fas fa-clock"></i>
+        </button>
+      </div>
+
+      <button class="add-button" onclick="showAddReminder()"><i class="fas fa-plus"></i></button>
+
+      <div class="bottom-nav">
+        <button class="nav-item active" onclick="showScreen('dashboardScreen')"><i class="fas fa-home"></i><span>Home</span></button>
+        <button class="nav-item" onclick="showScreen('calendarScreen')"><i class="fas fa-calendar"></i><span>Calendar</span></button>
+        <button class="nav-item" onclick="showScreen('settingsScreen')"><i class="fas fa-cog"></i><span>Settings</span></button>
+      </div>
+    </div>
+  </div>
+
+  <div class="screen" id="addReminderScreen">
+    <div class="header">
+      <div class="header-left">
+        <button class="icon-button" onclick="showScreen('dashboardScreen')"><i class="fas fa-arrow-left"></i></button>
+        <div class="header-title">Add Reminder</div>
+      </div>
+    </div>
+    <div class="main-content">
+      <div class="card">
+        <input type="hidden" id="editReminderId">
+        <div class="form-group"><label class="form-label">Title</label><input type="text" class="form-input" id="title"></div>
+        <div class="form-group"><label class="form-label">Description</label><textarea class="form-textarea" id="description"></textarea></div>
+        <div class="form-group"><label class="form-label">Date & Time</label><input type="datetime-local" class="form-input" id="datetime"></div>
+        <div class="form-group">
+          <label class="form-label">Category</label>
+          <select class="form-select" id="category">
+            <option value="Work">Work</option><option value="Personal">Personal</option><option value="Academic">Academic</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Priority</label>
+          <select class="form-select" id="priority">
+            <option value="Low">Low</option><option value="Medium" selected>Medium</option><option value="High">High</option>
+          </select>
+        </div>
+        <button class="btn btn-primary" onclick="saveReminder()"><i class="fas fa-save"></i> Save</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+  
+  </script>
+</body>
+</html>
